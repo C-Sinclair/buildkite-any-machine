@@ -1,0 +1,62 @@
+steps:
+  - label: ":elixir: Format"
+    command: "mix deps.get && mix format --check-formatted"
+    agents:
+      queue: default
+    plugins:
+      - docker-compose#v5.18.0:
+          run: app
+
+  - label: ":hammer: Compile"
+    command: "mix deps.get && mix compile --warnings-as-errors"
+    agents:
+      queue: default
+    cache:
+      paths:
+        - "deps"
+        - "_build"
+      name: "shelf-compile"
+    plugins:
+      - docker-compose#v5.18.0:
+          run: app
+
+  - label: ":mag: Credo"
+    command: "mix deps.get && mix credo --strict"
+    agents:
+      queue: default
+    cache:
+      paths:
+        - "deps"
+        - "_build"
+      name: "shelf-credo"
+    plugins:
+      - docker-compose#v5.18.0:
+          run: app
+
+  - label: ":test_tube: Test"
+    command: "mix deps.get && mix compile && mix test"
+    agents:
+      queue: default
+    cache:
+      paths:
+        - "deps"
+        - "_build"
+      name: "shelf-test"
+    plugins:
+      - docker-compose#v5.18.0:
+          run: app
+
+  - wait
+
+  - label: ":rocket: Deploy"
+    branches: "main"
+    command: |
+      deploy_token="$$(buildkite-agent secret get DEPLOY_TOKEN)"
+      if [ -n "$$deploy_token" ]; then
+        echo "Got DEPLOY_TOKEN from the cluster secrets"
+      else
+        echo "DEPLOY_TOKEN is empty" >&2
+        exit 1
+      fi
+    agents:
+      queue: default
