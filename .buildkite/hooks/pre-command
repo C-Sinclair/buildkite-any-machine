@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+step_key="${BUILDKITE_STEP_KEY:?every step needs a key to name its volumes}"
+
+for volume in "shelf-deps-${step_key}" "shelf-build-${step_key}"; do
+  if ! docker volume inspect "$volume" >/dev/null 2>&1; then
+    echo "--- :docker: Creating volume ${volume}"
+    docker volume create "$volume" >/dev/null
+  fi
+done

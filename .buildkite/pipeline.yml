@@ -1,47 +1,52 @@
 steps:
   - label: ":elixir: Format"
+    key: format
     command: "mix deps.get && mix format --check-formatted"
+    env:
+      MIX_ENV: test
     agents:
       queue: default
+    concurrency_group: "shelf/format"
+    concurrency: 1
     plugins:
       - docker-compose#v5.18.0:
           run: app
 
   - label: ":hammer: Compile"
+    key: compile
     command: "mix deps.get && mix compile --warnings-as-errors"
+    env:
+      MIX_ENV: test
     agents:
       queue: default
-    cache:
-      paths:
-        - "deps"
-        - "_build"
-      name: "shelf-compile"
+    concurrency_group: "shelf/compile"
+    concurrency: 1
     plugins:
       - docker-compose#v5.18.0:
           run: app
 
   - label: ":mag: Credo"
+    key: credo
     command: "mix deps.get && mix credo --strict"
+    env:
+      MIX_ENV: test
     agents:
       queue: default
-    cache:
-      paths:
-        - "deps"
-        - "_build"
-      name: "shelf-credo"
+    concurrency_group: "shelf/credo"
+    concurrency: 1
     plugins:
       - docker-compose#v5.18.0:
           run: app
 
   - label: ":test_tube: Test"
+    key: test
     command: "mix deps.get && mix compile && mix test"
+    env:
+      MIX_ENV: test
     agents:
       queue: default
-    cache:
-      paths:
-        - "deps"
-        - "_build"
-      name: "shelf-test"
+    concurrency_group: "shelf/test"
+    concurrency: 1
     plugins:
       - docker-compose#v5.18.0:
           run: app
@@ -49,6 +54,7 @@ steps:
   - wait
 
   - label: ":rocket: Deploy"
+    key: deploy
     branches: "main"
     command: |
       deploy_token="$$(buildkite-agent secret get DEPLOY_TOKEN)"

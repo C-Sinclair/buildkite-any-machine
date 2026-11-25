@@ -5,8 +5,11 @@ services:
     working_dir: /app
     volumes:
       - .:/app
+      - deps:/app/deps
+      - build:/app/_build
     environment:
       DATABASE_HOST: postgres
+      MIX_ENV: ${MIX_ENV:-dev}
     depends_on:
       postgres:
         condition: service_healthy
@@ -21,3 +24,12 @@ services:
       interval: 2s
       timeout: 5s
       retries: 15
+
+# One pair of volumes per pipeline step, created by .buildkite/hooks/pre-command.
+volumes:
+  deps:
+    external: true
+    name: shelf-deps-${BUILDKITE_STEP_KEY:-local}
+  build:
+    external: true
+    name: shelf-build-${BUILDKITE_STEP_KEY:-local}
