@@ -56,6 +56,7 @@ config :spark,
 
 config :shelf,
   ecto_repos: [Shelf.Repo],
+  ash_domains: [Shelf.Library],
   generators: [timestamp_type: :utc_datetime]
 
 # Configure the endpoint
